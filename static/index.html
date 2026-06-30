@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OmniCore: Connect</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <section id="authView" class="auth-layout">
+      <main class="auth-panel">
+        <div class="brand-lockup">
+          <span class="brand-mark">
+            <img class="brand-logo" src="/assets/omnicore-logo.png" alt="OmniCore: Connect logo" />
+          </span>
+          <div>
+            <h1>OmniCore: Connect</h1>
+            <p id="authHeading">Welcome back</p>
+          </div>
+        </div>
+
+        <form id="authForm" class="auth-form">
+          <label>
+            <span>Username</span>
+            <input id="authUsername" name="username" autocomplete="username" minlength="3" maxlength="24" required />
+          </label>
+          <label>
+            <span>Password</span>
+            <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" required />
+          </label>
+          <button id="authSubmit" class="primary-button" type="submit">Log in</button>
+        </form>
+
+        <button id="authMode" class="text-button" type="button">Create an account</button>
+        <p id="authError" class="error-line" role="alert"></p>
+      </main>
+
+      <aside class="auth-side">
+        <div class="signal-card">
+          <span class="signal-dot"></span>
+          <p>Live communities</p>
+        </div>
+        <div class="signal-card alt">
+          <span class="signal-dot"></span>
+          <p>Private profiles</p>
+        </div>
+      </aside>
+    </section>
+
+    <section id="appView" class="app-shell hidden">
+      <nav class="server-rail" aria-label="Server navigation">
+        <button class="rail-button brand-rail" type="button" title="OmniCore: Connect" aria-label="OmniCore: Connect">
+          <img class="brand-logo" src="/assets/omnicore-logo.png" alt="" />
+        </button>
+        <div id="serverList" class="server-list"></div>
+        <button id="createServerIcon" class="rail-button action" type="button" title="Create server">+</button>
+        <button id="logoutButton" class="rail-button logout" type="button" title="Log out" aria-label="Log out">
+          <svg class="rail-icon logout-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="M16 17l5-5-5-5" />
+            <path d="M21 12H9" />
+          </svg>
+        </button>
+      </nav>
+
+      <aside id="channelPanel" class="channel-panel">
+        <header class="server-header">
+          <div class="server-identity">
+            <div id="serverAvatarPreview" class="server-avatar-preview">?</div>
+            <div>
+              <p class="eyebrow">Server</p>
+              <h2 id="serverName">No server</h2>
+              <button id="copyInviteButton" class="invite-code" type="button">No invite</button>
+            </div>
+          </div>
+          <div id="serverOwnerControls" class="server-owner-controls hidden">
+            <p class="list-label">Owner tools</p>
+            <button id="serverAvatarButton" class="small-button server-avatar-upload" type="button">Change server image</button>
+            <input id="serverAvatarInput" class="hidden-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+          </div>
+          <button id="leaveServerButton" class="danger-button server-leave" type="button" disabled>Leave server</button>
+        </header>
+
+        <section class="quick-actions">
+          <form id="createServerForm" class="inline-form">
+            <input id="serverNameInput" maxlength="50" placeholder="New server" required />
+            <button type="submit">+</button>
+          </form>
+          <form id="joinServerForm" class="inline-form">
+            <input id="inviteCodeInput" placeholder="Invite code" required />
+            <button type="submit">Join</button>
+          </form>
+        </section>
+
+        <section class="channels-section">
+          <div class="section-row">
+            <p>Text channels</p>
+            <form id="createChannelForm" class="mini-form">
+              <input id="channelNameInput" maxlength="30" placeholder="channel" required />
+              <button type="submit">+</button>
+            </form>
+          </div>
+          <div id="channelList" class="channel-list"></div>
+        </section>
+      </aside>
+
+      <main class="workspace-panel">
+        <header class="workspace-header">
+          <button id="toggleChannelsButton" class="mobile-menu" type="button">#</button>
+          <div class="chat-title">
+            <span id="viewGlyph">#</span>
+            <div>
+              <h2 id="viewTitle">Start a server</h2>
+              <p id="connectionStatus">Offline</p>
+            </div>
+          </div>
+          <nav class="app-top-nav" aria-label="App sections">
+            <button class="top-nav-button nav-button active" data-view="chat" type="button" title="Chat" aria-label="Chat">
+              <span class="nav-symbol" aria-hidden="true">
+                <svg class="nav-icon" viewBox="0 0 24 24" focusable="false">
+                  <path d="M10 3 8 21" />
+                  <path d="m16 3-2 18" />
+                  <path d="M4 9h17" />
+                  <path d="M3 15h17" />
+                </svg>
+              </span>
+              <span class="nav-label">Chat</span>
+            </button>
+            <button class="top-nav-button nav-button" data-view="dms" type="button" title="Direct Messages" aria-label="Direct Messages">
+              <span class="nav-symbol" aria-hidden="true">
+                <svg class="nav-icon" viewBox="0 0 24 24" focusable="false">
+                  <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z" />
+                </svg>
+              </span>
+              <span class="nav-label">DMs</span>
+            </button>
+            <button class="top-nav-button nav-button" data-view="friends" type="button" title="Friends" aria-label="Friends">
+              <span class="nav-symbol" aria-hidden="true">
+                <svg class="nav-icon" viewBox="0 0 24 24" focusable="false">
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M17 11a4 4 0 0 0 0-8" />
+                  <path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" />
+                  <path d="M17 15.5a4 4 0 0 1 4 3.5v2" />
+                </svg>
+              </span>
+              <span class="nav-label">Friends</span>
+            </button>
+            <button class="top-nav-button nav-button" data-view="profile" type="button" title="Profile" aria-label="Profile">
+              <span class="nav-symbol" aria-hidden="true">
+                <svg class="nav-icon" viewBox="0 0 24 24" focusable="false">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21a8 8 0 0 1 16 0" />
+                </svg>
+              </span>
+              <span class="nav-label">Profile</span>
+            </button>
+            <button class="top-nav-button nav-button" data-view="settings" type="button" title="Settings" aria-label="Settings">
+              <span class="nav-symbol" aria-hidden="true">
+                <svg class="nav-icon" viewBox="0 0 24 24" focusable="false">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a7.6 7.6 0 0 0 .1-1l2-1.2-2-3.5-2.3.8a7.8 7.8 0 0 0-1.7-1l-.4-2.4h-4l-.4 2.4a7.8 7.8 0 0 0-1.7 1l-2.3-.8-2 3.5 2 1.2a7.6 7.6 0 0 0 0 2l-2 1.2 2 3.5 2.3-.8c.52.42 1.1.76 1.7 1l.4 2.4h4l.4-2.4c.6-.24 1.18-.58 1.7-1l2.3.8 2-3.5-2-1.2a7.6 7.6 0 0 0-.1-1Z" />
+                </svg>
+              </span>
+              <span class="nav-label">Settings</span>
+            </button>
+          </nav>
+          <button id="headerProfileButton" class="profile-chip" type="button"></button>
+        </header>
+
+        <section id="chatView" class="app-view active">
+          <section id="messages" class="messages" aria-live="polite">
+            <div class="empty-state">
+              <h3>OmniCore: Connect</h3>
+              <p>Create or join a server to begin.</p>
+            </div>
+          </section>
+
+          <form id="messageForm" class="message-form">
+            <textarea id="messageInput" rows="1" maxlength="2000" placeholder="Message" disabled></textarea>
+            <button id="sendButton" class="primary-button" type="submit" disabled>Send</button>
+          </form>
+        </section>
+
+        <section id="dmsView" class="app-view dm-view">
+          <div class="dm-layout">
+            <aside class="dm-sidebar">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Direct</p>
+                  <h3>Messages</h3>
+                </div>
+                <button id="refreshDmsButton" class="small-button" type="button">Refresh</button>
+              </div>
+              <form id="dmSearchForm" class="search-form">
+                <input id="dmSearchInput" placeholder="Filter friends" />
+                <button class="primary-button" type="submit">Filter</button>
+              </form>
+              <p class="list-label">Friends</p>
+              <div id="dmFriendsList" class="dm-list"></div>
+              <p class="list-label">Recent conversations</p>
+              <div id="dmConversationList" class="dm-list"></div>
+            </aside>
+
+            <section class="dm-chat-panel">
+              <section id="dmMessages" class="messages" aria-live="polite">
+                <div class="empty-state">
+                  <h3>Direct messages</h3>
+                  <p>Start a DM with a friend.</p>
+                </div>
+              </section>
+
+              <form id="dmMessageForm" class="message-form">
+                <textarea id="dmMessageInput" rows="1" maxlength="2000" placeholder="Message" disabled></textarea>
+                <button id="dmSendButton" class="primary-button" type="submit" disabled>Send</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section id="friendsView" class="app-view social-view">
+          <div class="view-grid two-column">
+            <section class="glass-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Find People</p>
+                  <h3>Search users</h3>
+                </div>
+              </div>
+              <form id="userSearchForm" class="search-form">
+                <input id="userSearchInput" minlength="2" placeholder="Search by username or display name" />
+                <button class="primary-button" type="submit">Search</button>
+              </form>
+              <div id="userSearchResults" class="stack-list"></div>
+            </section>
+
+            <section class="glass-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Friends</p>
+                  <h3>Your circle</h3>
+                </div>
+                <button id="refreshFriendsButton" class="small-button" type="button">Refresh</button>
+              </div>
+              <div id="friendsList" class="stack-list"></div>
+            </section>
+
+            <section class="glass-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Requests</p>
+                  <h3>Incoming</h3>
+                </div>
+              </div>
+              <div id="incomingRequests" class="stack-list"></div>
+            </section>
+
+            <section class="glass-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Requests</p>
+                  <h3>Outgoing and blocked</h3>
+                </div>
+              </div>
+              <div id="outgoingRequests" class="stack-list"></div>
+              <div id="blockedUsers" class="stack-list spaced"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="profileView" class="app-view profile-view">
+          <div class="view-grid two-column">
+            <section class="glass-panel profile-card-panel">
+              <div id="profilePreview" class="profile-preview"></div>
+            </section>
+
+            <section class="glass-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Profile</p>
+                  <h3>Edit public profile</h3>
+                </div>
+              </div>
+              <form id="profileForm" class="settings-form">
+                <label>
+                  <span>Profile picture</span>
+                  <input id="profileAvatarInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+                  <small class="input-hint">Images up to 5 MB.</small>
+                </label>
+                <label>
+                  <span>Display name</span>
+                  <input id="profileDisplayName" maxlength="40" required />
+                </label>
+                <label>
+                  <span>Username</span>
+                  <input id="profileUsername" maxlength="24" required />
+                </label>
+                <label>
+                  <span>Status</span>
+                  <input id="profileStatus" maxlength="80" placeholder="Available, building, gaming..." />
+                </label>
+                <label>
+                  <span>Bio</span>
+                  <textarea id="profileBio" maxlength="280" rows="4" placeholder="Tell people a little about you"></textarea>
+                </label>
+                <button class="primary-button" type="submit">Save profile</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section id="settingsView" class="app-view settings-view">
+          <div class="settings-layout">
+            <nav class="settings-nav" aria-label="Settings sections">
+              <button class="settings-tab active" data-settings="account" type="button">Account</button>
+              <button class="settings-tab" data-settings="privacy" type="button">Privacy</button>
+              <button class="settings-tab" data-settings="notifications" type="button">Notifications</button>
+              <button class="settings-tab" data-settings="appearance" type="button">Appearance</button>
+              <button class="settings-tab" data-settings="security" type="button">Security</button>
+              <button class="settings-tab" data-settings="data" type="button">Data</button>
+            </nav>
+
+            <section class="settings-content">
+              <form id="accountForm" class="glass-panel settings-section active" data-settings-panel="account">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Account</p>
+                    <h3>Identity and email</h3>
+                  </div>
+                </div>
+                <label>
+                  <span>Username</span>
+                  <input id="accountUsername" maxlength="24" required />
+                </label>
+                <label>
+                  <span>Email</span>
+                  <input id="accountEmail" type="email" maxlength="254" placeholder="you@example.com" />
+                </label>
+                <button class="primary-button" type="submit">Save account</button>
+              </form>
+
+              <form id="privacyForm" class="glass-panel settings-section" data-settings-panel="privacy">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Privacy</p>
+                    <h3>Profile visibility</h3>
+                  </div>
+                </div>
+                <label class="toggle-row">
+                  <span>Public profile</span>
+                  <input id="privacyProfilePublic" type="checkbox" />
+                </label>
+                <label class="toggle-row">
+                  <span>Allow friend requests</span>
+                  <input id="privacyFriendRequests" type="checkbox" />
+                </label>
+                <button class="primary-button" type="submit">Save privacy</button>
+              </form>
+
+              <form id="notificationsForm" class="glass-panel settings-section" data-settings-panel="notifications">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Notifications</p>
+                    <h3>Quiet controls</h3>
+                  </div>
+                </div>
+                <label class="toggle-row">
+                  <span>Enable in-app notifications</span>
+                  <input id="notificationsEnabled" type="checkbox" />
+                </label>
+                <button class="primary-button" type="submit">Save notifications</button>
+              </form>
+
+              <form id="appearanceForm" class="glass-panel settings-section" data-settings-panel="appearance">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Appearance</p>
+                    <h3>Theme and density</h3>
+                  </div>
+                </div>
+                <label>
+                  <span>Theme</span>
+                  <select id="appearanceTheme">
+                    <option value="system">System</option>
+                    <option value="midnight">Midnight</option>
+                    <option value="aurora">Aurora</option>
+                    <option value="ember">Ember</option>
+                  </select>
+                </label>
+                <label class="toggle-row">
+                  <span>Compact message layout</span>
+                  <input id="appearanceCompact" type="checkbox" />
+                </label>
+                <button class="primary-button" type="submit">Save appearance</button>
+              </form>
+
+              <form id="passwordForm" class="glass-panel settings-section" data-settings-panel="security">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Security</p>
+                    <h3>Change password</h3>
+                  </div>
+                </div>
+                <label>
+                  <span>Current password</span>
+                  <input id="currentPassword" type="password" autocomplete="current-password" />
+                </label>
+                <label>
+                  <span>New password</span>
+                  <input id="newPassword" type="password" minlength="8" autocomplete="new-password" />
+                </label>
+                <button class="primary-button" type="submit">Change password</button>
+              </form>
+
+              <form id="deleteAccountForm" class="glass-panel settings-section danger-panel" data-settings-panel="data">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Data</p>
+                    <h3>Delete account</h3>
+                  </div>
+                </div>
+                <p class="muted-copy">This removes your account, sessions, memberships, friendships, and messages from this server.</p>
+                <label>
+                  <span>Password</span>
+                  <input id="deletePassword" type="password" />
+                </label>
+                <label>
+                  <span>Type DELETE</span>
+                  <input id="deleteConfirm" placeholder="DELETE" />
+                </label>
+                <button class="danger-button" type="submit">Delete account</button>
+              </form>
+            </section>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <section id="onboardingModal" class="modal-backdrop hidden">
+      <div class="modal-card onboarding-card">
+        <div class="progress-track"><span id="onboardingProgress"></span></div>
+        <form id="onboardingForm">
+          <section class="onboarding-step active" data-step="0">
+            <p class="eyebrow">Step 1 of 3</p>
+            <h2>Make it yours</h2>
+            <label>
+              <span>Profile picture</span>
+              <input id="onboardingAvatarInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+              <small class="input-hint">Images up to 5 MB.</small>
+            </label>
+            <div id="onboardingAvatarPreview" class="avatar-preview-shell"></div>
+          </section>
+          <section class="onboarding-step" data-step="1">
+            <p class="eyebrow">Step 2 of 3</p>
+            <h2>Name and status</h2>
+            <label>
+              <span>Display name</span>
+              <input id="onboardingDisplayName" maxlength="40" required />
+            </label>
+            <label>
+              <span>Username</span>
+              <input id="onboardingUsername" maxlength="24" required />
+            </label>
+            <label>
+              <span>Status</span>
+              <input id="onboardingStatus" maxlength="80" placeholder="Ready to connect" />
+            </label>
+          </section>
+          <section class="onboarding-step" data-step="2">
+            <p class="eyebrow">Step 3 of 3</p>
+            <h2>Preferences</h2>
+            <label>
+              <span>Bio</span>
+              <textarea id="onboardingBio" maxlength="280" rows="4" placeholder="What should people know?"></textarea>
+            </label>
+            <label>
+              <span>Theme</span>
+              <select id="onboardingTheme">
+                <option value="midnight">Midnight</option>
+                <option value="aurora">Aurora</option>
+                <option value="ember">Ember</option>
+              </select>
+            </label>
+          </section>
+          <div class="modal-actions">
+            <button id="onboardingBack" class="small-button" type="button">Back</button>
+            <button id="onboardingNext" class="primary-button" type="button">Next</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="profileModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <button id="closeProfileModal" class="modal-close" type="button">x</button>
+        <div id="publicProfileContent"></div>
+      </div>
+    </section>
+
+    <section id="avatarEditorModal" class="modal-backdrop hidden">
+      <div class="modal-card avatar-editor-card">
+        <button id="avatarEditorClose" class="modal-close" type="button">x</button>
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Profile picture</p>
+            <h2>Crop avatar</h2>
+          </div>
+        </div>
+        <div class="avatar-editor-stage">
+          <canvas id="avatarCropCanvas" width="360" height="360" aria-label="Profile picture crop preview"></canvas>
+        </div>
+        <label class="avatar-zoom-control">
+          <span>Zoom</span>
+          <input id="avatarZoomInput" type="range" min="1" max="3" step="0.01" value="1" />
+        </label>
+        <div class="modal-actions">
+          <button id="avatarEditorCancel" class="small-button" type="button">Cancel</button>
+          <button id="avatarEditorApply" class="primary-button" type="button">Use picture</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="confirmModal" class="modal-backdrop hidden">
+      <div class="modal-card compact-modal">
+        <h2 id="confirmTitle">Confirm</h2>
+        <p id="confirmText"></p>
+        <div class="modal-actions">
+          <button id="confirmCancel" class="small-button" type="button">Cancel</button>
+          <button id="confirmAction" class="danger-button" type="button">Delete</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+services:
+  omnicore-connect:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: omnicore-connect
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    volumes:
+      - ../data:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
